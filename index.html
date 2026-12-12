@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AETHER AI — Platform Authentication</title>
+  <link rel="stylesheet" href="/assets/css/auth-theme.css" />
+</head>
+<body>
+  <div class="ambient-bg">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+  </div>
+  <div class="grid-overlay"></div>
+
+  <!-- แถบด้านบนวงรีมุมโค้ง (Floating Oval Navbar) -->
+  <div class="pill-header-wrap">
+    <header class="pill-navbar">
+      <a href="/" class="brand-logo" onclick="event.preventDefault(); switchAuthView('login');">
+        <span class="brand-icon-ring" data-svg="aiCore"></span>
+        <span id="brandTitle">AETHER AI</span>
+        <span class="brand-tag">CORE</span>
+      </a>
+
+      <button type="button" class="hamburger-btn" id="hamBtn" aria-label="Open Menu" onclick="toggleDrawer()">
+        <span class="ham-line"></span>
+        <span class="ham-line"></span>
+        <span class="ham-line"></span>
+      </button>
+    </header>
+  </div>
+
+  <!-- หน้าต่างเมนูฝั่งขวาพร้อมอนิเมชั่น (วาง 2 ปุ่มไว้ด้านล่างสุด) -->
+  <div class="drawer-backdrop" id="drawerBackdrop" onclick="toggleDrawer(false)"></div>
+  <aside class="right-drawer" id="rightDrawer">
+    <div class="drawer-top">
+      <div class="brand-logo">
+        <span class="brand-icon-ring" data-svg="aiCore"></span>
+        <span id="drawerBrandTitle">AETHER AI</span>
+      </div>
+      <button type="button" class="drawer-close-btn" aria-label="Close Menu" onclick="toggleDrawer(false)" data-svg="close"></button>
+    </div>
+
+    <div class="drawer-bottom-actions" id="drawerGuestButtons">
+      <button type="button" class="pill-btn pill-btn-primary" onclick="switchAuthView('register')">
+        <span data-svg="userPlus"></span>
+        <span>สมัครสมาชิก</span>
+      </button>
+      <button type="button" class="pill-btn pill-btn-outline" onclick="switchAuthView('login')">
+        <span data-svg="login"></span>
+        <span>ล็อกอิน</span>
+      </button>
+    </div>
+
+    <div class="drawer-bottom-actions" id="drawerMemberButtons" style="display:none;">
+      <button type="button" class="pill-btn pill-btn-outline" onclick="logoutAccount()">
+        <span data-svg="logout"></span>
+        <span>ออกจากระบบ</span>
+      </button>
+    </div>
+  </aside>
+
+  <!-- พื้นที่หลัก: ล็อกอิน / สมัครสมาชิก -->
+  <main class="stage">
+    <!-- 1. หน้าล็อกอิน (2 ช่อง: ชื่อหรืออีเมล + รหัสผ่าน) -->
+    <section class="auth-card" id="loginView">
+      <div class="card-badge">
+        <span data-svg="sparkles"></span>
+        <span>AI IDENTITY GATEWAY</span>
+      </div>
+      <h1 class="card-heading">เข้าสู่ระบบ</h1>
+      <p class="card-sub">กรอกชื่อผู้ใช้งานหรืออีเมลของคุณเพื่อเข้าสู่ระบบ</p>
+
+      <form onsubmit="submitLogin(event)">
+        <div class="field-group">
+          <label class="field-label" for="loginIdentifier">ชื่อผู้ใช้งาน หรือ อีเมล</label>
+          <div class="input-pill-wrap">
+            <span class="input-icon" data-svg="user"></span>
+            <input type="text" id="loginIdentifier" class="input-pill" placeholder="Username หรือ name@email.com" required autocomplete="username" />
+          </div>
+        </div>
+
+        <div class="field-group">
+          <label class="field-label" for="loginPassword">รหัสผ่าน</label>
+          <div class="input-pill-wrap">
+            <span class="input-icon" data-svg="lock"></span>
+            <input type="password" id="loginPassword" class="input-pill" placeholder="••••••••" required autocomplete="current-password" />
+          </div>
+        </div>
+
+        <div style="margin-top:22px;">
+          <button type="submit" id="loginSubmitBtn" class="pill-btn pill-btn-primary">
+            <span data-svg="login"></span>
+            <span>เข้าสู่ระบบ</span>
+          </button>
+        </div>
+      </form>
+
+      <div class="switch-prompt">
+        ยังไม่มีบัญชีใช่หรือไม่?
+        <button type="button" class="switch-link" onclick="switchAuthView('register')">สมัครสมาชิกใหม่</button>
+      </div>
+    </section>
+
+    <!-- 2. หน้าสมัครสมาชิก (3 ช่อง: ชื่อ + อีเมลส่ง OTP + รหัสผ่าน) -->
+    <section class="auth-card" id="registerView" style="display:none;">
+      <div class="card-badge">
+        <span data-svg="shieldCheck"></span>
+        <span>OTP VERIFIED ACCOUNT</span>
+      </div>
+      <h1 class="card-heading">สมัครสมาชิก</h1>
+      <p class="card-sub">ยืนยันความถูกต้องของอีเมลผ่านรหัส OTP 6 หลัก</p>
+
+      <form onsubmit="submitRegister(event)">
+        <div class="field-group">
+          <label class="field-label" for="regUsername">ชื่อผู้ใช้งาน</label>
+          <div class="input-pill-wrap">
+            <span class="input-icon" data-svg="user"></span>
+            <input type="text" id="regUsername" class="input-pill" placeholder="ตั้งชื่อผู้ใช้งาน (ภาษาอังกฤษ/ตัวเลข)" required minlength="3" />
+          </div>
+        </div>
+
+        <div class="field-group">
+          <label class="field-label" for="regEmail">อีเมล (สำหรับรับรหัส OTP)</label>
+          <div class="email-otp-row">
+            <div class="input-pill-wrap" style="flex:1;">
+              <span class="input-icon" data-svg="mail"></span>
+              <input type="email" id="regEmail" class="input-pill" placeholder="name@example.com" required />
+            </div>
+            <button type="button" id="sendOtpBtn" class="otp-send-btn" onclick="requestEmailOtp()">
+              <span data-svg="send"></span>
+              <span id="sendOtpLabel">ส่ง OTP</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="otp-box-animate" id="otpFieldBox">
+          <label class="field-label" for="regOtp">รหัสยืนยัน OTP 6 หลักจากอีเมล</label>
+          <div class="input-pill-wrap">
+            <input type="text" id="regOtp" class="input-pill otp-input-code" maxlength="6" inputmode="numeric" placeholder="000000" />
+          </div>
+        </div>
+
+        <div class="field-group">
+          <label class="field-label" for="regPassword">รหัสผ่าน</label>
+          <div class="input-pill-wrap">
+            <span class="input-icon" data-svg="lock"></span>
+            <input type="password" id="regPassword" class="input-pill" placeholder="ตั้งรหัสผ่าน 6 ตัวอักษรขึ้นไป" required minlength="6" />
+          </div>
+        </div>
+
+        <div style="margin-top:22px;">
+          <button type="submit" id="regSubmitBtn" class="pill-btn pill-btn-primary">
+            <span data-svg="userPlus"></span>
+            <span>ยืนยัน OTP และสมัครสมาชิก</span>
+          </button>
+        </div>
+      </form>
+
+      <div class="switch-prompt">
+        มีบัญชีอยู่แล้ว?
+        <button type="button" class="switch-link" onclick="switchAuthView('login')">กลับไปหน้าล็อกอิน</button>
+      </div>
+    </section>
+
+    <!-- 3. สถานะเข้าสู่ระบบสำเร็จ -->
+    <section class="auth-card" id="memberView" style="display:none;">
+      <div class="card-badge">
+        <span data-svg="shieldCheck"></span>
+        <span>AUTHENTICATED SESSION</span>
+      </div>
+      <h1 class="card-heading">เข้าสู่ระบบสำเร็จ</h1>
+      <p class="card-sub">บัญชีของคุณผ่านการยืนยันตัวตนเรียบร้อยแล้ว</p>
+
+      <div class="profile-stat-box">
+        <div class="profile-row"><span>รหัสสมาชิก:</span><strong id="memId">-</strong></div>
+        <div class="profile-row"><span>ชื่อผู้ใช้งาน:</span><strong id="memUsername">-</strong></div>
+        <div class="profile-row"><span>อีเมล:</span><strong id="memEmail">-</strong></div>
+        <div class="profile-row"><span>ระดับสิทธิ์:</span><strong id="memRole" style="color:var(--ai-cyan);">-</strong></div>
+      </div>
+
+      <button type="button" class="pill-btn pill-btn-outline" onclick="logoutAccount()">
+        <span data-svg="logout"></span>
+        <span>ออกจากระบบ</span>
+      </button>
+    </section>
+  </main>
+
+  <div class="toast-pill" id="toastPill">
+    <span id="toastIcon"></span>
+    <span id="toastText"></span>
+  </div>
+
+  <script src="/assets/js/svg-icons.js"></script>
+  <script src="/assets/js/auth-client.js"></script>
+</body>
+</html>
